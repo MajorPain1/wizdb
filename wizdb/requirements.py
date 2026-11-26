@@ -1,6 +1,6 @@
-from .utils import SCHOOLS, iter_lazyobject_keys
+from .utils import SCHOOLS
 
-from katsuba.op import LazyObject, TypeList # type: ignore
+from katsuba.op import TypeList # type: ignore
 
 class EquipRequirement:
     def __init__(self, id: int):

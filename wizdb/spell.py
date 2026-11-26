@@ -5,7 +5,7 @@ from typing import List
 from katsuba.utils import string_id # type: ignore
 from katsuba.op import * # type: ignore
 
-from .utils import SCHOOLS, SPELL_TYPES, GARDENING_TYPES, CANTRIP_TYPES, FISHING_TYPES, DISPOSITION, op_to_dict
+from .utils import SCHOOLS, SPELL_TYPES, GARDENING_TYPES, CANTRIP_TYPES, FISHING_TYPES, DISPOSITION, is_type_name
 
 class SpellEffects(Enum):
     invalid_spell_effect = 0
@@ -215,10 +215,10 @@ class PactEffectKind(Enum):
     HOT = 5
 
 
-def find_effects(d, effects, damage_types, num_rounds):
+def find_effects(d: Object, effects, damage_types, num_rounds):
     dictionaries_to_search = []
     for k, v in d.items():
-        if d["$__type"] == "class SpellEffect" or (d["$__type"] == "class ShadowPactSpellEffect" and len(d["m_effectList"]) == 0):
+        if is_type_name(d, "class SpellEffect") or (is_type_name(d, "class ShadowPactSpellEffect") and len(d["m_effectList"]) == 0):
             match k:
                 case "m_effectParam":
                     effects.append(v)
@@ -266,7 +266,7 @@ operator_type = {
     1: "or"
 }
 
-def parse_condition(obj: LazyObject, types: TypeList):
+def parse_condition(obj: Object, types: TypeList):
     req_list = []
     neg_aura_added = False
     for req in obj["m_requirements"]:
@@ -488,7 +488,7 @@ class SpellEffect:
         self.num_targets = 0
         self.sub_effects = []
     
-    def build_effect_tree(self, obj: LazyObject, types: TypeList, conversion_disposition=-1, conversion_percentage=-1.0, num_targets=0):
+    def build_effect_tree(self, obj: Object, types: TypeList, conversion_disposition=-1, conversion_percentage=-1.0, num_targets=0):
         self.num_targets = num_targets
         match types.name_for(obj.type_hash):
             case "class SpellEffect":
@@ -703,8 +703,8 @@ class Spell:
         raw_effects = []
         raw_damage_types = []
         raw_num_rounds = []
-        dict_obj = op_to_dict(state.de.types, obj)
-        find_effects(dict_obj, raw_effects, raw_damage_types, raw_num_rounds)
+        #dict_obj = op_to_dict(state.de.types, obj)
+        find_effects(obj, raw_effects, raw_damage_types, raw_num_rounds)
         
         self.spell_effects = []
         for effect in obj["m_effects"]:

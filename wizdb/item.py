@@ -2,9 +2,9 @@ from .jewels import JewelSockets
 from .requirements import parse_equip_reqs
 from .state import State
 from .stat_rules import MultiPassengerStat
-from .utils import convert_rarity, SCHOOLS
+from .utils import convert_rarity, SCHOOLS, is_type_name
 
-from katsuba.op import LazyObject # type: ignore
+from katsuba.op import Object # type: ignore
 
 ITEM_ADJECTIVES = (b"Hat", b"Robe", b"Shoes", b"Weapon", b"Athame", b"Amulet", b"Ring", b"Deck", b"Jewel", b"Mount")
 META_ADJECTIVES = (
@@ -47,7 +47,7 @@ def is_item_template(obj: dict) -> bool:
 
 
 class Item:
-    def __init__(self, state: State, obj: LazyObject):
+    def __init__(self, state: State, obj: Object):
         self.template_id = obj["m_templateID"]
         self.name = state.make_lang_key(obj)
         if self.name.id is None:
