@@ -91,7 +91,7 @@ class SpellEffects(Enum):
     stun_block = 80
     reveal_cloak = 81
     instant_kill = 82
-    after_life = 83
+    afterlife = 83
     deferred_damage = 84
     damage_per_total_pip_power = 85
     cloaked_ward_no_remove = 87
@@ -267,10 +267,10 @@ operator_type = {
 }
 
 minion_type = {
-    0: "Caster",
-    1: "Target",
-    2: "Target Team",
-    3: "Enemy Team",
+    0: " is Minion",
+    1: " has Minion",
+    2: " Team has Minion",
+    3: "Enemy Team has Minion",
 }
 
 def parse_condition(obj: Object, types: TypeList):
@@ -368,9 +368,10 @@ def parse_condition(obj: Object, types: TypeList):
                 target = target_type[req["m_targetType"]]
                 operator = operator_type[req["m_operator"]]
                 
-                minion = minion.replace("Target", target)
+                if minion == "Enemy Team has Minion":
+                    target = ""
                 
-                req_list.append((2, f"{operator}" + " not"*applyNot + f" {minion} has Minion"))
+                req_list.append((2, f"{operator}" + " not"*applyNot + f" {target}{minion}"))
             
             case 'class ReqHangingEffectType':
                 applyNot = int(req["m_applyNOT"])
