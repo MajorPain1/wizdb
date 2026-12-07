@@ -269,7 +269,7 @@ operator_type = {
 minion_type = {
     0: "Caster",
     1: "Target",
-    2: "Ally Team",
+    2: "Target Team",
     3: "Enemy Team",
 }
 
@@ -363,11 +363,14 @@ def parse_condition(obj: Object, types: TypeList):
                 req_list.append((0, f"{operator}" + " not"*applyNot + f" {target} Secondary School {school}"))
             
             case "class ReqMinion":
-                target = minion_type[req["m_minionType"]]
+                minion = minion_type[req["m_minionType"]]
                 applyNot = int(req["m_applyNOT"])
-                #target = target_type[req["m_targetType"]]
+                target = target_type[req["m_targetType"]]
                 operator = operator_type[req["m_operator"]]
-                req_list.append((2, f"{operator}" + " not"*applyNot + f" {target} has Minion"))
+                
+                minion = minion.replace("Target", target)
+                
+                req_list.append((2, f"{operator}" + " not"*applyNot + f" {minion} has Minion"))
             
             case 'class ReqHangingEffectType':
                 applyNot = int(req["m_applyNOT"])
