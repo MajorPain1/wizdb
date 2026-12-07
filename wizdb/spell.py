@@ -360,6 +360,16 @@ def parse_condition(obj: Object, types: TypeList):
                 effect_type = SpellEffects(req["m_effectType"]).name.replace("_", " ").title()
                 target = target_type[req["m_targetType"]]
                 operator = operator_type[req["m_operator"]]
+                disposition = int(req["m_disposition"])
+                
+                match disposition:
+                    case 0:
+                        effect_type = f"Any {effect_type}"
+                    case 1:
+                        effect_type = f"Positive {effect_type}"
+                    case 2:
+                        effect_type = f"Negative {effect_type}"
+                
                 req_list.append((3, f"{operator}" + " not"*applyNot + f" {target} has {count} {effect_type}"))
             
             case 'class ReqCombatHealth':
