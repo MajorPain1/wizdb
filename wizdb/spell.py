@@ -388,19 +388,14 @@ def parse_condition(obj: Object, types: TypeList):
                 req_list.append((3, f"{operator}" + " not"*applyNot + f" {target} has {count} {effect_type}"))
             
             case 'class ReqCombatHealth':
-                max_health = int(req["m_fMaxPercent"]*100)
-                min_health = int(req["m_fMinPercent"]*100)
+                max_health = round(req["m_fMaxPercent"]*100)
+                min_health = round(req["m_fMinPercent"]*100)
                 applyNot = int(req["m_applyNOT"])
                 target = target_type[req["m_targetType"]]
                 operator = operator_type[req["m_operator"]]
                 req_string = f"{operator}" + " not"*applyNot + f" {target} "
                 
-                if max_health > 100:
-                    req_string += f"above {min_health}% HP"
-                elif min_health < 0:
-                    req_string += f"below {max_health}% HP"
-                else:
-                    req_string += f"between {min_health}% and {max_health}% HP"
+                req_string += f"{min_health}% to {max_health}% HP"
                 
                 req_list.append((4, req_string))
             
