@@ -320,21 +320,29 @@ def parse_condition(obj: Object, types: TypeList):
                 disposition = req["m_disposition"]
                 target = target_type[req["m_targetType"]]
                 operator = operator_type[req["m_operator"]]
+                global_effect = req["m_globalEffect"]
+                any_type = req["m_anyType"]
+                effect_type = SpellEffects(req["m_effectType"]).name.replace("_", " ").title()
                 
                 req_string = f"{operator}" + " not"*applyNot
                 
-                if disposition == 2:
-                    req_string += " Negative Aura"
-                    req_string += f" on {target}"
+                if not any_type:
+                    req_string += f" {effect_type}"
                 
-                if disposition == 1:
-                    req_string += " Aura"
+                if not global_effect:
+                    if disposition == 2:
+                        req_string += " Negative Aura"
+                    if disposition == 1:
+                        req_string += " Positive Aura"
+                    if disposition == 0:
+                        req_string += " Aura"
+                    
                     req_string += f" on {target}"
-                
-                if disposition == 0:
+
+                else:
                     req_string += " Global"
                 
-                if not neg_aura_added:
+                if not neg_aura_added: # If only I made literally any sort of comment to figure out why this exists
                     req_list.append((1, req_string))
                     neg_aura_added = True
             
