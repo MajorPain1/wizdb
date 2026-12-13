@@ -5,6 +5,7 @@ from .lang_files import LangCache
 from .set_bonus import SetBonusCache
 from .spell import SpellCache
 from .statcap import StatCap
+from .magicxpconfig import BaseSchoolStats
 
 INIT_QUERIES = """CREATE TABLE locale_en (
     id   integer not null primary key,
@@ -332,6 +333,27 @@ CREATE TABLE deck (
     count   integer
 );
 
+CREATE TABLE magicxpconfig (
+    level               integer,
+    school              integer,
+    
+    archmastery         integer,
+    hp                  integer,
+    mana                integer,
+    pipchance           integer,
+          
+    uni_pserve          integer,    
+    f_pserve            integer,
+    i_pserve            integer,
+    s_pserve            integer,
+    m_pserve            integer,
+    l_pserve            integer,
+    d_pserve            integer,
+    b_pserve            integer,
+    
+    shad_rating         integer
+);
+
 """
 
 INIT_DECK_QUERY = """
@@ -373,7 +395,7 @@ def _progress(_status, remaining, total):
     print(f'Copied {total-remaining} of {total} pages...')
 
 
-def build_db(state, items, mobs, pets, fish, decks, stat_caps, out):
+def build_db(state, items, mobs, pets, fish, decks, stat_caps, magicxpconfig, out):
     mem = sqlite3.connect(":memory:")
     cursor = mem.cursor()
 
@@ -387,6 +409,7 @@ def build_db(state, items, mobs, pets, fish, decks, stat_caps, out):
     insert_fish(cursor, fish)
     insert_decks(cursor, decks)
     insert_statcaps(cursor, stat_caps)
+    insert_magicxpconfig(cursor, magicxpconfig)
     mem.commit()
 
     with out:
@@ -791,4 +814,31 @@ def insert_statcaps(cursor, stat_caps):
         values
     )
 
+def insert_magicxpconfig(cursor, magicxpconfig):
+    values = []
+
+    for classlevelinfo in magicxpconfig.class_stats:
+        classlevelinfo: BaseSchoolStats
+        values.append((
+            classlevelinfo.level,
+            classlevelinfo.school,
+            classlevelinfo.archmastery,
+            classlevelinfo.hp,
+            classlevelinfo.mana,
+            classlevelinfo.pipchance,
+            classlevelinfo.uni_pserve,
+            classlevelinfo.fire_pserve,
+            classlevelinfo.ice_pserve,
+            classlevelinfo.storm_pserve,
+            classlevelinfo.myth_pserve,
+            classlevelinfo.life_pserve,
+            classlevelinfo.death_pserve,
+            classlevelinfo.balance_pserve,
+            classlevelinfo.shad_rating
+        ))
+    
+    cursor.executemany(
+        """INSERT INTO magicxpconfig (level, school, archmastery, hp, mana, pipchance, uni_pserve, f_pserve, i_pserve, s_pserve, m_pserve, l_pserve, d_pserve, b_pserve, shad_rating) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        values
+    )
 
